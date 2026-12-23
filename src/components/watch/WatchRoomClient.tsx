@@ -391,32 +391,25 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
         </button>
       </header>
 
-      {saveError && (
-        <p role="alert" className="watch-alert rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
-          {saveError}
-        </p>
-      )}
-
       <div className="watch-dashboard">
         <section aria-label="Lecture player" className="watch-player-cell">
-          <div className="watch-player-frame">
-            <YouTubePlayer
-              videoId={mockMode ? "M7lc1UVf-VE" : video.youtubeVideoId}
-              startAtSeconds={mockMode ? 0 : localProgress?.positionSeconds ?? video.positionSeconds}
-              onPosition={onPosition}
-              onEnded={handleEnded}
-              onReady={(duration) => {
-                if (Number.isFinite(duration) && duration > 0) {
-                  setPlaybackDurationSeconds(Math.floor(duration));
-                }
-                setPlayerReady(true);
-              }}
-            />
-          </div>
+          <YouTubePlayer
+            videoId={mockMode ? "M7lc1UVf-VE" : video.youtubeVideoId}
+            startAtSeconds={mockMode ? 0 : localProgress?.positionSeconds ?? video.positionSeconds}
+            onPosition={onPosition}
+            onEnded={handleEnded}
+            onError={() => setSaveError("The YouTube player could not load this video. Check that it is public and embeddable.")}
+            onReady={(duration) => {
+              if (Number.isFinite(duration) && duration > 0) {
+                setPlaybackDurationSeconds(Math.floor(duration));
+              }
+              setPlayerReady(true);
+            }}
+          />
         </section>
 
         <aside className="watch-notes-panel">
-          <section className="watch-notes-card">
+          <section className="watch-notes-card watch-card">
             <nav aria-label="Study panel" className="watch-panel-tabs">
               {PANEL_TABS.map((item) => (
                 <button
@@ -435,6 +428,11 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
               ))}
             </nav>
             <div className="watch-panel-content">
+              {saveError && (
+                <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+                  {saveError}
+                </p>
+              )}
               {tab === "notes" && (
                 <PanelPlaceholder
                   title="Lecture notes"
@@ -523,11 +521,47 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
                   )}
                 </div>
               )}
+              <section className="watch-thought-parking watch-card">
+                <div className="flex items-center gap-2 text-[var(--accent-amber)]">
+                  <StickyNote className="h-4 w-4" />
+                  <h2 className="text-sm font-semibold text-[var(--text-primary)]">Thought Parking</h2>
+                </div>
+                <p className="mt-1 text-xs text-[var(--text-muted)]">
+                  Jot down a distraction and return to it after your study session.
+                </p>
+                <form onSubmit={(event) => void submitThought(event)} className="mt-3 flex gap-2">
+                  <input
+                    value={thoughtText}
+                    onChange={(event) => setThoughtText(event.target.value)}
+                    maxLength={1000}
+                    placeholder="A thought to revisit later…"
+                    aria-label="Thought to park"
+                    className="min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+                  />
+                  <button
+                    type="submit"
+                    disabled={!thoughtText.trim() || submittingThought}
+                    aria-label="Save parked thought"
+                    className="inline-flex items-center justify-center rounded-lg bg-[var(--accent-amber)] px-3 text-[#121720] disabled:opacity-50"
+                  >
+                    {submittingThought ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+                  </button>
+                </form>
+                {thoughts.length > 0 && (
+                  <ul className="mt-3 space-y-2">
+                    {thoughts.slice(0, 5).map((thought) => (
+                      <li key={thought.id} className="rounded-lg bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-secondary)]">
+                        {thought.content}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
             </div>
           </section>
         </aside>
 
-        <section className="watch-clock-panel">
+        <section className="watch-clock-panel watch-card">
           <div>
             <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
               <Clock3 className="h-4 w-4 text-[var(--accent-amber)]" />
@@ -546,7 +580,7 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
           </time>
         </section>
 
-        <section className="watch-shortcuts-panel">
+        <section className="watch-shortcuts-panel watch-card">
           <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
             Study comforts
           </h2>
@@ -569,43 +603,6 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
           </div>
         </section>
       </div>
-
-      <section className="watch-thought-parking rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-        <div className="flex items-center gap-2 text-[var(--accent-amber)]">
-          <StickyNote className="h-4 w-4" />
-          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Thought Parking</h2>
-        </div>
-        <p className="mt-1 text-xs text-[var(--text-muted)]">
-          Jot down a distraction and return to it after your study session.
-        </p>
-        <form onSubmit={(event) => void submitThought(event)} className="mt-3 flex gap-2">
-          <input
-            value={thoughtText}
-            onChange={(event) => setThoughtText(event.target.value)}
-            maxLength={1000}
-            placeholder="A thought to revisit later…"
-            aria-label="Thought to park"
-            className="min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-          />
-          <button
-            type="submit"
-            disabled={!thoughtText.trim() || submittingThought}
-            aria-label="Save parked thought"
-            className="inline-flex items-center justify-center rounded-lg bg-[var(--accent-amber)] px-3 text-[#121720] disabled:opacity-50"
-          >
-            {submittingThought ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-          </button>
-        </form>
-        {thoughts.length > 0 && (
-          <ul className="mt-3 space-y-2">
-            {thoughts.slice(0, 5).map((thought) => (
-              <li key={thought.id} className="rounded-lg bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-secondary)]">
-                {thought.content}
-              </li>
-            ))}
-          </ul>
-        )}
-      </section>
 
       <div className="sr-only" aria-live="polite">
         {saving ? "Saving progress" : ""}

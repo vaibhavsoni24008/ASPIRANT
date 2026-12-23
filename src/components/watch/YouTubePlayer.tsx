@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef } from "react";
 
 interface YouTubePlayerProps {
   videoId: string;
@@ -8,6 +8,7 @@ interface YouTubePlayerProps {
   onPosition: (positionSeconds: number, playing: boolean) => void;
   onEnded: () => void;
   onReady: (durationSeconds: number) => void;
+  onError: () => void;
 }
 
 interface YouTubePlayerInstance {
@@ -49,17 +50,17 @@ export function YouTubePlayer({
   onPosition,
   onEnded,
   onReady,
+  onError,
 }: YouTubePlayerProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YouTubePlayerInstance | null>(null);
   const playerReadyRef = useRef(false);
   const initialSeekRef = useRef(startAtSeconds);
-  const callbacksRef = useRef({ onPosition, onEnded, onReady });
-  const [playerError, setPlayerError] = useState(false);
+  const callbacksRef = useRef({ onPosition, onEnded, onReady, onError });
 
   useEffect(() => {
-    callbacksRef.current = { onPosition, onEnded, onReady };
-  }, [onPosition, onEnded, onReady]);
+    callbacksRef.current = { onPosition, onEnded, onReady, onError };
+  }, [onPosition, onEnded, onReady, onError]);
 
   useEffect(() => {
     let active = true;
@@ -97,7 +98,7 @@ export function YouTubePlayer({
             }
           },
           onError() {
-            setPlayerError(true);
+            callbacksRef.current.onError();
           },
         },
       });
@@ -114,7 +115,7 @@ export function YouTubePlayer({
         script = document.createElement("script");
         script.src = "https://www.youtube.com/iframe_api";
         script.async = true;
-        script.onerror = () => setPlayerError(true);
+        script.onerror = () => callbacksRef.current.onError();
         document.head.appendChild(script);
       }
     }
@@ -150,17 +151,14 @@ export function YouTubePlayer({
   }, []);
 
   return (
-    <div className="space-y-2">
-      {playerError && (
-        <p role="alert" className="text-sm text-rose-200">
-          The YouTube player could not load this video. Check that the video is public and embeddable.
-        </p>
-      )}
-      <div
-        ref={hostRef}
-        className="youtube-player aspect-video min-h-[200px] min-w-[200px] w-full bg-black"
-        aria-label="Official YouTube video player"
-      />
+    <div className="watch-player-shell">
+      <div className="watch-player-box">
+        <div
+          ref={hostRef}
+          className="youtube-player watch-player-host"
+          aria-label="Official YouTube video player"
+        />
+      </div>
     </div>
   );
 }
