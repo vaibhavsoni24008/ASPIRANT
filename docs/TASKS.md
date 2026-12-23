@@ -29,12 +29,12 @@
 - [x] Verify: lint, typecheck, tests, build, browser preview, git commit
 
 ## Milestone 2 — Channels & Library with Refresh
-- [ ] Build server-only YouTube Data API v3 client (`channels.list`, `playlistItems.list`, `videos.list`, `playlists.list` — zero `search.list`)
-- [ ] Build URL/`@handle` validator, ISO-8601 duration parser, incremental refresh (<1h skip, stop at first known ID), 30-day staleness handler, quota fallback
-- [ ] Implement `/api/channels/*` and `/api/videos` (local DB search/filter only)
-- [ ] Build YouTube-inspired (original Aspirant branding) Library UI: top bar, left sidebar (`All`, channels, `Playlists`, `Continue watching`, `Watch later`), responsive video grid, confirm card, manual Refresh, "Load older", Shorts ≤3 min heuristic toggle
-- [ ] Add unit tests for parsing, refresh stop rule, and 30-day filtering
-- [ ] Verify: lint, typecheck, tests, build, browser preview, git commit
+- [x] Build server-only YouTube Data API v3 client (`channels.list`, `playlistItems.list`, `videos.list`, `playlists.list` — zero `search.list`)
+- [x] Build URL/`@handle` validator, ISO-8601 duration parser, incremental refresh (<1h skip, stop at first known ID), 30-day staleness handler, quota fallback
+- [x] Implement `/api/channels/*` and `/api/videos` (local DB search/filter only)
+- [x] Build YouTube-inspired (original Aspirant branding) Library UI: top bar, left sidebar (`All`, channels, `Playlists`, `Continue watching`, `Watch later`), responsive video grid, confirm card, manual Refresh, "Load older", Shorts ≤3 min heuristic toggle
+- [x] Add unit tests for parsing, refresh stop rule, and 30-day filtering
+- [x] Verify: lint, typecheck, tests, build, browser preview, git commit
 
 ## Milestone 3 — Watch Page & Progress
 - [ ] Integrate official YouTube IFrame Player API (`rel=0`, ≥200×200px, zero overlays, controls/branding untouched)

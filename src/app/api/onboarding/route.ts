@@ -8,6 +8,11 @@ import {
   type UserProfile,
 } from "@/lib/security/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { createSupabaseAdminClient } from "@/lib/supabase/admin";
+import {
+  resolveYouTubeChannel,
+  saveChannelMetadata,
+} from "@/lib/youtube/cache";
 
 export async function POST(request: Request) {
   let profile: UserProfile;
@@ -54,7 +59,47 @@ export async function POST(request: Request) {
     return NextResponse.json({ profile: updated, redirectTo: "/library" });
   }
 
+  const resolvedChannels = [];
+  try {
+    for (const input of uniqueChannels) {
+      resolvedChannels.push(await resolveYouTubeChannel(input));
+    }
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Could not resolve your channels." },
+      { status: 400 },
+    );
+  }
+
   const supabase = await createSupabaseServerClient();
+  const admin = createSupabaseAdminClient();
+  const channelRows = [];
+  try {
+    for (const channel of resolvedChannels) {
+      channelRows.push(await saveChannelMetadata(admin, channel));
+    }
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Could not save your channels." },
+      { status: 500 },
+    );
+  }
+
+  const { error: removeLinksError } = await supabase
+    .from("user_channels")
+    .delete()
+    .eq("user_id", profile.id);
+  if (removeLinksError) {
+    return NextResponse.json({ error: "Could not update your channel choices." }, { status: 500 });
+  }
+  const { error: linkError } = await supabase.from("user_channels").insert(
+    Array.from(new Map(channelRows.map((channel) => [channel.id, channel])).keys())
+      .map((channelId) => ({ user_id: profile.id, channel_id: channelId })),
+  );
+  if (linkError) {
+    return NextResponse.json({ error: "Could not save your channel choices." }, { status: 500 });
+  }
+
   const { error } = await supabase
     .from("profiles")
     .update({
@@ -82,7 +127,7 @@ export async function POST(request: Request) {
       noteLanguage: parsed.data.noteLanguage,
       isAdultConfirmed: parsed.data.isAdultConfirmed,
       onboardingCompleted: true,
-      channels: uniqueChannels,
+      channels: channelRows.map((channel) => channel.handle ?? channel.title),
     },
     redirectTo: "/library",
   });
