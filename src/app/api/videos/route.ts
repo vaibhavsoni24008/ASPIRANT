@@ -80,15 +80,19 @@ export async function GET(request: Request) {
         thumbnailUrl: video.thumbnailUrl,
         publishedAt: video.publishedAt,
         durationSeconds: video.durationSeconds,
-        positionSeconds: video.watchedSeconds,
-        completed: video.watchedSeconds >= video.durationSeconds,
+        positionSeconds: 0,
+        completed: false,
         watchLater: video.watchLater,
         isShortHeuristic: video.isShortHeuristic,
         playlistIds: [video.playlistTitle],
       }));
+    const continueVideo = videos.find(
+      (video) => video.positionSeconds > 0 && !video.completed,
+    ) ?? null;
     return NextResponse.json({
       videos: filterVideos(videos, filters, auth.profile.hideShorts, (video) => video.durationSeconds),
       quotaFallback: false,
+      continueVideo,
     });
   }
 
@@ -186,9 +190,13 @@ export async function GET(request: Request) {
   });
 
   const retained = videos.filter((video) => isWithinYoutubeRetention(video.fetchedAt));
+  const continueVideo = retained.find(
+    (video) => video.positionSeconds > 0 && !video.completed,
+  ) ?? null;
   return NextResponse.json({
     videos: filterVideos(retained, filters, auth.profile.hideShorts, (video) => video.durationSeconds),
     quotaFallback,
+    continueVideo,
     channels: refreshedChannels.map((channel) => ({
       id: channel.id,
       youtubeChannelId: channel.youtube_channel_id,

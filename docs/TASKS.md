@@ -37,13 +37,13 @@
 - [x] Verify: lint, typecheck, tests, build, browser preview, git commit
 
 ## Milestone 3 — Watch Page & Progress
-- [ ] Integrate official YouTube IFrame Player API (`rel=0`, ≥200×200px, zero overlays, controls/branding untouched)
-- [ ] Implement throttled playback progress saving (`PUT /api/videos/[id]/progress`) & Watch Later toggle
-- [ ] Show "Continue where you left off" card in Library / Home
-- [ ] Build Study Room layout (1280px+ desktop grid: lecture top-left, panel right, clock bottom-left, controls bottom-right)
-- [ ] Build "I have a doubt here" timestamp capture & Thought Parking box
-- [ ] Handle `YT.PlayerState.ENDED` by keeping the YouTube player visible and showing the Quiz panel beside it
-- [ ] Verify: lint, typecheck, tests, build, browser preview, git commit
+- [x] Integrate official YouTube IFrame Player API (`rel=0`, ≥200×200px, zero overlays, controls/branding untouched)
+- [x] Implement throttled playback progress saving (`PUT /api/videos/[id]/progress`) & Watch Later toggle
+- [x] Show "Continue where you left off" card in Library / Home
+- [x] Build Study Room layout (1280px+ desktop grid: lecture top-left, panel right, clock bottom-left, controls bottom-right)
+- [x] Build "I have a doubt here" timestamp capture & Thought Parking box
+- [x] Handle `YT.PlayerState.ENDED` by keeping the YouTube player visible and showing the Quiz panel beside it
+- [x] Verify: lint, typecheck, tests, build, browser preview, git commit
 
 ## Milestone 4 — Timer, Clock, Focus Mode, Session Summary
 - [ ] Build "Start Session" modal/flow (25 / 50 / 90 min + goal)

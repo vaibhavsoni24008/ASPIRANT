@@ -40,6 +40,7 @@ export default async function LibraryPage() {
         </Link>
       </div>
       <LibraryClient
+        userId={profile.id}
         displayName={profile.displayName}
         exam={profile.exam}
         noteLanguage={profile.noteLanguage}

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import {
   AlertCircle,
   Check,
@@ -15,6 +16,12 @@ import {
   X,
 } from "lucide-react";
 import { formatDuration, getProgressPercent } from "@/lib/utils";
+import {
+  filterLibraryVideos,
+  mergeLocalVideoProgress,
+  type LibraryView,
+} from "@/lib/watch/library";
+import { readLocalVideoProgress } from "@/lib/watch/local-progress";
 
 interface LibraryChannel {
   id: string;
@@ -43,15 +50,15 @@ interface LibraryVideo {
 }
 
 interface LibraryClientProps {
+  userId: string;
   displayName: string;
   exam: string | null;
   noteLanguage: string;
   initialHideShorts: boolean;
 }
 
-type View = "all" | "playlists" | "continue" | "watch-later" | "channel" | "playlist";
-
 export function LibraryClient({
+  userId,
   displayName,
   exam,
   noteLanguage,
@@ -59,7 +66,8 @@ export function LibraryClient({
 }: LibraryClientProps) {
   const [channels, setChannels] = useState<LibraryChannel[]>([]);
   const [videos, setVideos] = useState<LibraryVideo[]>([]);
-  const [view, setView] = useState<View>("all");
+  const [continueVideo, setContinueVideo] = useState<LibraryVideo | null>(null);
+  const [view, setView] = useState<LibraryView>("all");
   const [selectedChannelId, setSelectedChannelId] = useState<string | null>(null);
   const [selectedPlaylistId, setSelectedPlaylistId] = useState<string | null>(null);
   const [query, setQuery] = useState("");
@@ -92,29 +100,40 @@ export function LibraryClient({
     const parameters = new URLSearchParams();
     if (query.trim()) parameters.set("q", query.trim());
     if (selectedChannelId) parameters.set("channelId", selectedChannelId);
-    if (view === "continue") parameters.set("view", "continue");
-    if (view === "watch-later") parameters.set("view", "watch-later");
-    if (view === "playlist") {
-      parameters.set("view", "playlist");
-      if (selectedPlaylistId) parameters.set("playlistId", selectedPlaylistId);
-    }
 
     const response = await fetch(`/api/videos?${parameters.toString()}`, {
       cache: "no-store",
     });
     const data = (await response.json()) as {
       videos?: LibraryVideo[];
+      continueVideo?: LibraryVideo | null;
       channels?: LibraryChannel[];
       quotaFallback?: boolean;
       error?: string;
     };
     if (!response.ok) throw new Error(data.error ?? "Could not load videos.");
-    setVideos(data.videos ?? []);
+    const applyLocalProgress = (video: LibraryVideo) => {
+      try {
+        return mergeLocalVideoProgress(
+          video,
+          readLocalVideoProgress(userId, video.id),
+        );
+      } catch {
+        setError("Browser storage is unavailable; showing server-saved playback progress.");
+        return video;
+      }
+    };
+    const mergedVideos = (data.videos ?? []).map(applyLocalProgress);
+    setVideos(filterLibraryVideos(mergedVideos, view, selectedPlaylistId));
+    setContinueVideo(
+      mergedVideos.find((video) => video.positionSeconds > 0 && !video.completed) ??
+        (data.continueVideo ? applyLocalProgress(data.continueVideo) : null),
+    );
     if (data.channels) setChannels(data.channels);
     if (data.quotaFallback) {
       setNotice("YouTube quota is exhausted right now. These are your cached videos.");
     }
-  }, [query, selectedChannelId, selectedPlaylistId, view]);
+  }, [query, selectedChannelId, selectedPlaylistId, userId, view]);
 
   useEffect(() => {
     let active = true;
@@ -302,7 +321,7 @@ export function LibraryClient({
     }
   }
 
-  function chooseView(nextView: View) {
+  function chooseView(nextView: LibraryView) {
     setView(nextView);
     setSelectedChannelId(null);
     setSelectedPlaylistId(null);
@@ -355,6 +374,28 @@ export function LibraryClient({
           </button>
         </div>
       </div>
+
+      {continueVideo && (
+        <section className="flex flex-col gap-3 rounded-xl border border-[var(--accent-amber)]/30 bg-[var(--accent-amber)]/5 p-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--accent-amber)]">
+              Continue where you left off
+            </p>
+            <h2 className="mt-1 truncate text-sm font-semibold text-[var(--text-primary)]">
+              {continueVideo.title}
+            </h2>
+            <p className="mt-1 text-xs text-[var(--text-secondary)]">
+              {continueVideo.channelTitle} · {getProgressPercent(continueVideo.positionSeconds, continueVideo.durationSeconds)}% watched
+            </p>
+          </div>
+          <Link
+            href={`/watch/${encodeURIComponent(continueVideo.id)}`}
+            className="shrink-0 rounded-lg bg-[var(--accent-amber)] px-4 py-2 text-center text-sm font-semibold text-[#121720] hover:bg-[var(--accent-amber-hover)]"
+          >
+            Resume lecture
+          </Link>
+        </section>
+      )}
 
       <div className="grid gap-6 lg:grid-cols-[230px_minmax(0,1fr)]">
         <aside className="space-y-5 lg:border-r lg:border-[var(--border-subtle)] lg:pr-5" aria-label="Library filters">
@@ -552,9 +593,10 @@ export function LibraryClient({
               {videos.map((video) => {
                 const percent = getProgressPercent(video.positionSeconds, video.durationSeconds);
                 return (
-                  <article
+                  <Link
+                    href={`/watch/${encodeURIComponent(video.id)}`}
                     key={video.id}
-                    className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--accent-sage)]/40"
+                    className="group block overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] transition-colors hover:border-[var(--accent-sage)]/40 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[var(--focus-ring)]"
                   >
                     <div className="relative aspect-video bg-[var(--bg-canvas)]">
                       {video.thumbnailUrl ? (
@@ -590,7 +632,7 @@ export function LibraryClient({
                         </p>
                       )}
                     </div>
-                  </article>
+                  </Link>
                 );
               })}
             </div>
