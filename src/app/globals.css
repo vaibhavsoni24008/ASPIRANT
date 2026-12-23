@@ -51,6 +51,295 @@ body {
   height: 100%;
 }
 
+body:has(#main-content > .watch-page) #main-content {
+  width: 100%;
+  max-width: 1740px;
+  padding: clamp(8px, 1.2vw, 16px);
+}
+
+.watch-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.watch-topbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.watch-title-block {
+  flex: 1;
+  min-width: 0;
+}
+
+.watch-title,
+.watch-subtitle {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.watch-title {
+  white-space: nowrap;
+}
+
+.watch-subtitle {
+  white-space: nowrap;
+}
+
+.watch-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.watch-player-frame {
+  width: 100%;
+  padding: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 18px;
+  background: var(--bg-surface);
+}
+
+.watch-player-frame .youtube-player {
+  border-radius: 12px;
+}
+
+.watch-notes-card {
+  min-height: 320px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-surface);
+}
+
+.watch-panel-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.watch-panel-content {
+  padding: 16px;
+}
+
+.watch-clock-panel,
+.watch-shortcuts-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  background: var(--bg-surface);
+  padding: 12px 16px;
+}
+
+.watch-clock-digits {
+  font-size: clamp(2rem, 3.5vw, 3.25rem);
+  line-height: 1;
+}
+
+.watch-shortcuts-panel {
+  align-items: flex-start;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.watch-shortcuts {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.watch-shortcuts button {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+  background: var(--bg-canvas);
+  padding: 8px;
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.watch-shortcuts small {
+  display: none;
+}
+
+.watch-thought-parking {
+  margin-bottom: 8px;
+}
+
+@media (min-width: 1100px) {
+  body:has(#main-content > .watch-page) {
+    overflow: hidden;
+  }
+
+  body:has(#main-content > .watch-page) header {
+    flex: 0 0 48px;
+  }
+
+  body:has(#main-content > .watch-page) header > div {
+    max-width: 1740px;
+    min-height: 48px;
+    padding-block: 8px;
+  }
+
+  body:has(#main-content > .watch-page) #main-content {
+    display: flex;
+    height: calc(100dvh - 49px);
+    min-height: 0;
+    flex: 0 0 auto;
+    overflow: hidden;
+  }
+
+  body:has(#main-content > .watch-page) #main-content + footer {
+    display: none;
+  }
+
+  .watch-page {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .watch-topbar {
+    min-height: 48px;
+    flex: 0 0 48px;
+  }
+
+  .watch-back-link,
+  .watch-top-action {
+    flex: none;
+    white-space: nowrap;
+  }
+
+  .watch-title {
+    font-size: clamp(1rem, 1.35vw, 1.375rem);
+    line-height: 1.2;
+  }
+
+  .watch-dashboard {
+    min-height: 0;
+    height: calc(100% - 56px);
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(320px, 1fr);
+    grid-template-rows: minmax(0, 4fr) minmax(100px, 1fr);
+    gap: 8px;
+  }
+
+  .watch-player-cell,
+  .watch-notes-panel {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .watch-player-cell {
+    display: flex;
+  }
+
+  .watch-player-frame {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 6px;
+  }
+
+  .watch-player-frame > div {
+    width: 100%;
+  }
+
+  .watch-notes-card {
+    display: flex;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .watch-panel-tabs {
+    flex: none;
+  }
+
+  .watch-panel-content {
+    min-height: 0;
+    flex: 1;
+    overflow-y: auto;
+    padding: 12px;
+  }
+
+  .watch-clock-panel,
+  .watch-shortcuts-panel {
+    min-width: 0;
+    min-height: 0;
+  }
+
+  .watch-shortcuts-panel {
+    padding: 10px 12px;
+  }
+
+  .watch-shortcuts button {
+    flex-direction: column;
+    gap: 4px;
+    padding: 6px 4px;
+  }
+
+  .watch-shortcuts small {
+    display: block;
+    font-size: 10px;
+  }
+
+  .watch-thought-parking {
+    margin-top: 8px;
+    flex: none;
+  }
+}
+
+@media (max-width: 1099px) {
+  .watch-topbar {
+    flex-wrap: wrap;
+  }
+
+  .watch-title-block {
+    order: 1;
+    flex-basis: 100%;
+  }
+
+  .watch-back-link {
+    margin-right: auto;
+  }
+
+  .watch-top-action {
+    min-height: 40px;
+  }
+
+  .watch-player-frame .youtube-player {
+    min-height: 200px;
+    min-width: 200px;
+  }
+
+  .watch-notes-panel {
+    width: 100%;
+  }
+
+  .watch-clock-panel,
+  .watch-shortcuts-panel {
+    flex-wrap: wrap;
+  }
+}
+
 *:focus-visible {
   outline: 2px solid var(--focus-ring);
   outline-offset: 2px;

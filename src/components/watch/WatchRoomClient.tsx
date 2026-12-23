@@ -12,12 +12,14 @@ import {
 import {
   Bookmark,
   BookmarkCheck,
-  Check,
   Clock3,
   Loader2,
   MessageCircleQuestion,
+  Music2,
+  Palette,
   Send,
   StickyNote,
+  Type,
 } from "lucide-react";
 import { formatDuration } from "@/lib/utils";
 import {
@@ -350,24 +352,35 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <Link
-            href="/library"
-            className="text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-          >
-            ← Back to Library
-          </Link>
-          <h1 className="mt-1 text-xl font-bold text-[var(--text-primary)] sm:text-2xl">
+    <div className="watch-page">
+      <header className="watch-topbar">
+        <Link
+          href="/library"
+          className="watch-back-link text-xs font-medium text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+        >
+          ← Library
+        </Link>
+        <div className="watch-title-block">
+          <h1 className="watch-title text-lg font-bold text-[var(--text-primary)]">
             {video.title}
           </h1>
-          <p className="mt-1 text-sm text-[var(--text-secondary)]">{video.channelTitle}</p>
+          <p className="watch-subtitle text-xs text-[var(--text-secondary)]">
+            {video.channelTitle}
+            {mockMode && " · Mock playback uses YouTube’s public demo video; lecture details are illustrative."}
+          </p>
         </div>
         <button
           type="button"
+          onClick={captureDoubtTimestamp}
+          className="watch-top-action inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] hover:border-[var(--accent-sage)]/50"
+        >
+          <MessageCircleQuestion className="h-4 w-4 text-[var(--accent-sage)]" />
+          <span>I have a doubt · {formatDuration(visiblePositionSeconds)}</span>
+        </button>
+        <button
+          type="button"
           onClick={() => void toggleWatchLater()}
-          className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] hover:border-[var(--accent-amber)]/50"
+          className="watch-top-action inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] hover:border-[var(--accent-amber)]/50"
         >
           {visibleWatchLater ? (
             <BookmarkCheck className="h-4 w-4 text-[var(--accent-amber)]" />
@@ -376,22 +389,17 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
           )}
           {visibleWatchLater ? "Saved to Watch Later" : "Watch Later"}
         </button>
-      </div>
+      </header>
 
-      {mockMode && (
-        <p className="rounded-lg border border-[var(--accent-sage)]/30 bg-[var(--accent-sage)]/8 px-3 py-2 text-xs text-[var(--text-secondary)]">
-          Mock Mode uses YouTube&apos;s public IFrame API demo video for playback controls; sample lecture details are illustrative.
-        </p>
-      )}
       {saveError && (
-        <p role="alert" className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
+        <p role="alert" className="watch-alert rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-sm text-rose-200">
           {saveError}
         </p>
       )}
 
-      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(330px,0.9fr)]">
-        <div className="min-w-0 space-y-4">
-          <section aria-label="Lecture player" className="space-y-3">
+      <div className="watch-dashboard">
+        <section aria-label="Lecture player" className="watch-player-cell">
+          <div className="watch-player-frame">
             <YouTubePlayer
               videoId={mockMode ? "M7lc1UVf-VE" : video.youtubeVideoId}
               startAtSeconds={mockMode ? 0 : localProgress?.positionSeconds ?? video.positionSeconds}
@@ -404,73 +412,12 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
                 setPlayerReady(true);
               }}
             />
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-muted)]">
-              <span>
-                {formatDuration(visiblePositionSeconds)} / {formatDuration(playbackDurationSeconds)}
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                {saving ? (
-                  <><Loader2 className="h-3.5 w-3.5 animate-spin" /> Saving progress</>
-                ) : playerReady ? (
-                  <><Check className="h-3.5 w-3.5 text-[var(--accent-sage)]" /> Progress saved as you watch</>
-                ) : (
-                  "Connecting to YouTube player…"
-                )}
-              </span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <button
-                type="button"
-                onClick={captureDoubtTimestamp}
-                className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--text-primary)] hover:border-[var(--accent-sage)]/50"
-              >
-                <MessageCircleQuestion className="h-4 w-4 text-[var(--accent-sage)]" />
-                I have a doubt here · {formatDuration(visiblePositionSeconds)}
-              </button>
-            </div>
-          </section>
+          </div>
+        </section>
 
-          <section className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
-            <div className="flex items-center gap-2 text-[var(--accent-amber)]">
-              <StickyNote className="h-4 w-4" />
-              <h2 className="text-sm font-semibold text-[var(--text-primary)]">Thought Parking</h2>
-            </div>
-            <p className="mt-1 text-xs text-[var(--text-muted)]">
-              Jot down a distraction and return to it after your study session.
-            </p>
-            <form onSubmit={(event) => void submitThought(event)} className="mt-3 flex gap-2">
-              <input
-                value={thoughtText}
-                onChange={(event) => setThoughtText(event.target.value)}
-                maxLength={1000}
-                placeholder="A thought to revisit later…"
-                aria-label="Thought to park"
-                className="min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
-              />
-              <button
-                type="submit"
-                disabled={!thoughtText.trim() || submittingThought}
-                aria-label="Save parked thought"
-                className="inline-flex items-center justify-center rounded-lg bg-[var(--accent-amber)] px-3 text-[#121720] disabled:opacity-50"
-              >
-                {submittingThought ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              </button>
-            </form>
-            {thoughts.length > 0 && (
-              <ul className="mt-3 space-y-2">
-                {thoughts.slice(0, 5).map((thought) => (
-                  <li key={thought.id} className="rounded-lg bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-secondary)]">
-                    {thought.content}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </section>
-        </div>
-
-        <aside className="space-y-4">
-          <section className="overflow-hidden rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]">
-            <nav aria-label="Study panel" className="grid grid-cols-4 border-b border-[var(--border-subtle)]">
+        <aside className="watch-notes-panel">
+          <section className="watch-notes-card">
+            <nav aria-label="Study panel" className="watch-panel-tabs">
               {PANEL_TABS.map((item) => (
                 <button
                   type="button"
@@ -487,7 +434,7 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
                 </button>
               ))}
             </nav>
-            <div className="min-h-64 p-4">
+            <div className="watch-panel-content">
               {tab === "notes" && (
                 <PanelPlaceholder
                   title="Lecture notes"
@@ -562,12 +509,12 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
                     <ul className="mt-4 space-y-2">
                       {doubts.map((doubt) => (
                         <li key={doubt.id} className="rounded-lg bg-[var(--bg-canvas)] p-3">
-                            <span className="text-[11px] font-semibold text-[var(--accent-amber)]">
-                              {formatDuration(doubt.timestampSeconds)}
-                            </span>
-                            <span className="mt-1 block text-sm text-[var(--text-secondary)]">
-                              {doubt.question}
-                            </span>
+                          <span className="text-[11px] font-semibold text-[var(--accent-amber)]">
+                            {formatDuration(doubt.timestampSeconds)}
+                          </span>
+                          <span className="mt-1 block text-sm text-[var(--text-secondary)]">
+                            {doubt.question}
+                          </span>
                         </li>
                       ))}
                     </ul>
@@ -578,16 +525,90 @@ export function WatchRoomClient({ video, mockMode, userId }: WatchRoomClientProp
               )}
             </div>
           </section>
-          <section className="flex items-center justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 py-3">
+        </aside>
+
+        <section className="watch-clock-panel">
+          <div>
             <div className="flex items-center gap-2 text-sm text-[var(--text-secondary)]">
               <Clock3 className="h-4 w-4 text-[var(--accent-amber)]" />
               <span>Study clock</span>
             </div>
-            <time className="font-mono text-lg tabular-nums text-[var(--text-primary)]">
-              {now?.toLocaleTimeString() ?? "--:--:--"}
-            </time>
-          </section>
-        </aside>
+            <p className="mt-1 text-xs text-[var(--text-muted)]">
+              {formatDuration(visiblePositionSeconds)} / {formatDuration(playbackDurationSeconds)}
+              <span aria-live="polite">
+                {" · "}
+                {saving ? "Saving progress" : playerReady ? "Progress saved as you watch" : "Connecting to player"}
+              </span>
+            </p>
+          </div>
+          <time className="watch-clock-digits font-mono font-semibold tabular-nums text-[var(--text-primary)]">
+            {now?.toLocaleTimeString() ?? "--:--:--"}
+          </time>
+        </section>
+
+        <section className="watch-shortcuts-panel">
+          <h2 className="text-xs font-semibold uppercase tracking-wide text-[var(--text-secondary)]">
+            Study comforts
+          </h2>
+          <div className="watch-shortcuts">
+            <button type="button" disabled aria-label="Theme controls coming soon">
+              <Palette className="h-4 w-4" />
+              <span>Theme</span>
+              <small>Coming soon</small>
+            </button>
+            <button type="button" disabled aria-label="Font controls coming soon">
+              <Type className="h-4 w-4" />
+              <span>Font</span>
+              <small>Coming soon</small>
+            </button>
+            <button type="button" disabled aria-label="Music controls coming soon">
+              <Music2 className="h-4 w-4" />
+              <span>Music</span>
+              <small>Coming soon</small>
+            </button>
+          </div>
+        </section>
+      </div>
+
+      <section className="watch-thought-parking rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] p-4">
+        <div className="flex items-center gap-2 text-[var(--accent-amber)]">
+          <StickyNote className="h-4 w-4" />
+          <h2 className="text-sm font-semibold text-[var(--text-primary)]">Thought Parking</h2>
+        </div>
+        <p className="mt-1 text-xs text-[var(--text-muted)]">
+          Jot down a distraction and return to it after your study session.
+        </p>
+        <form onSubmit={(event) => void submitThought(event)} className="mt-3 flex gap-2">
+          <input
+            value={thoughtText}
+            onChange={(event) => setThoughtText(event.target.value)}
+            maxLength={1000}
+            placeholder="A thought to revisit later…"
+            aria-label="Thought to park"
+            className="min-w-0 flex-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)]"
+          />
+          <button
+            type="submit"
+            disabled={!thoughtText.trim() || submittingThought}
+            aria-label="Save parked thought"
+            className="inline-flex items-center justify-center rounded-lg bg-[var(--accent-amber)] px-3 text-[#121720] disabled:opacity-50"
+          >
+            {submittingThought ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+          </button>
+        </form>
+        {thoughts.length > 0 && (
+          <ul className="mt-3 space-y-2">
+            {thoughts.slice(0, 5).map((thought) => (
+              <li key={thought.id} className="rounded-lg bg-[var(--bg-canvas)] px-3 py-2 text-sm text-[var(--text-secondary)]">
+                {thought.content}
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      <div className="sr-only" aria-live="polite">
+        {saving ? "Saving progress" : ""}
       </div>
     </div>
   );
