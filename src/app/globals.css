@@ -1,0 +1,91 @@
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #121720;
+  --bg-surface: #1a212e;
+  --bg-surface-elevated: #222b3b;
+  --border-subtle: #2f3b52;
+  --text-primary: #f4efe6;
+  --text-secondary: #c0cadc;
+  --text-muted: #98a6be;
+  --accent-amber: #e9b86b;
+  --accent-amber-hover: #f2c882;
+  --accent-sage: #8cc59a;
+  --focus-ring: #f2c882;
+}
+
+@theme inline {
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-elevated: var(--bg-surface-elevated);
+  --color-border-subtle: var(--border-subtle);
+  --color-ink: var(--text-primary);
+  --color-ink-secondary: var(--text-secondary);
+  --color-ink-muted: var(--text-muted);
+  --color-amber-lamp: var(--accent-amber);
+  --color-sage: var(--accent-sage);
+  --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+html {
+  color-scheme: dark;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 82% 8%, rgba(233, 184, 107, 0.1), transparent 36%),
+    radial-gradient(circle at 12% 18%, rgba(140, 197, 154, 0.06), transparent 32%),
+    var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+*:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 50;
+  padding: 0.75rem 1rem;
+  background: var(--accent-amber);
+  color: #121720;
+  font-weight: 600;
+  border-radius: 0 0 0.5rem 0;
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111827 !important;
+  }
+
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+}

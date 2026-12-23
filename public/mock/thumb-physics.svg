@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#1F2A38"/>
+  <rect x="28" y="28" width="584" height="304" rx="20" fill="#263447" stroke="#E8B96A" stroke-opacity="0.35" stroke-width="2"/>
+  <circle cx="490" cy="180" r="76" stroke="#E8B96A" stroke-opacity="0.55" stroke-width="2.5" stroke-dasharray="8 8"/>
+  <circle cx="490" cy="180" r="14" fill="#E8B96A"/>
+  <path d="M490 104V256M414 180H566M436 126L544 234M544 126L436 234" stroke="#E8B96A" stroke-opacity="0.4" stroke-width="2"/>
+  <rect x="64" y="72" width="124" height="30" rx="15" fill="#E8B96A" fill-opacity="0.18"/>
+  <text x="126" y="92" fill="#F5D799" font-family="system-ui, sans-serif" font-size="13" font-weight="600" text-anchor="middle">JEE PHYSICS</text>
+  <text x="64" y="156" fill="#F7F1E3" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Gauss's Law</text>
+  <text x="64" y="196" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="22">Electric Flux &amp; Symmetry</text>
+  <text x="64" y="274" fill="#94A3B8" font-family="system-ui, sans-serif" font-size="15">Sample Mock Thumbnail · Aspirant</text>
+</svg>

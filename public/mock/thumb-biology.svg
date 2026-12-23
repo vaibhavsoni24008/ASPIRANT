@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 360" fill="none">
+  <rect width="640" height="360" fill="#1C2E26"/>
+  <rect x="28" y="28" width="584" height="304" rx="20" fill="#233B30" stroke="#8CC59A" stroke-opacity="0.35" stroke-width="2"/>
+  <path d="M446 232C446 154 494 114 550 112C548 176 514 232 446 232Z" fill="#8CC59A" fill-opacity="0.24" stroke="#8CC59A" stroke-opacity="0.65" stroke-width="2.5"/>
+  <path d="M446 232L530 132" stroke="#8CC59A" stroke-opacity="0.7" stroke-width="2"/>
+  <rect x="64" y="72" width="132" height="30" rx="15" fill="#8CC59A" fill-opacity="0.18"/>
+  <text x="130" y="92" fill="#B9E5C3" font-family="system-ui, sans-serif" font-size="13" font-weight="600" text-anchor="middle">NEET BIOLOGY</text>
+  <text x="64" y="156" fill="#F7F1E3" font-family="system-ui, sans-serif" font-size="34" font-weight="700">Photosynthesis</text>
+  <text x="64" y="196" fill="#CBD5E1" font-family="system-ui, sans-serif" font-size="21">Light Reaction &amp; Calvin Cycle</text>
+  <text x="64" y="274" fill="#9BB5A4" font-family="system-ui, sans-serif" font-size="15">Sample Mock Thumbnail · Aspirant</text>
+</svg>
