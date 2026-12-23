@@ -31,7 +31,13 @@ export function SiteHeader() {
             Terms
           </Link>
           <Link
-            href="/get-started"
+            href="/login"
+            className="text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)]"
+          >
+            Log in
+          </Link>
+          <Link
+            href="/signup"
             className="rounded-lg bg-[var(--accent-amber)] px-4 py-2 font-semibold text-[#121720] transition-colors hover:bg-[var(--accent-amber-hover)]"
           >
             Get started

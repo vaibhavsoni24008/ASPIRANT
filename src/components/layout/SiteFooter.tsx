@@ -8,7 +8,7 @@ export function SiteFooter() {
           Aspirant — distraction-free study prototype for adult (18+) learners.
           Lectures are streamed directly from YouTube.
         </p>
-        <div className="flex flex-wrap items-center gap-5">
+        <div className="flex shrink-0 flex-wrap items-center gap-4 whitespace-nowrap">
           <Link
             href="/privacy"
             className="transition-colors hover:text-[var(--text-primary)]"

@@ -20,13 +20,13 @@
 - [x] Verify: lint, typecheck, tests, build, browser preview, git commit
 
 ## Milestone 1 — Auth, Onboarding, Database with Security Rules
-- [ ] Write `supabase/migrations/0001_initial_schema.sql` (all 13 tables, indexes, triggers, RLS on every table)
-- [ ] Create Supabase helpers (`client.ts`, `server.ts`, `admin.ts`) and Next.js 16 `src/proxy.ts` (`getClaims()`)
-- [ ] Build Sign Up / Log In pages (email + password only in V1; Google login later) + Mock Auth toggle for `MOCK_MODE=true`
-- [ ] Build Onboarding flow (name, exam, 18+ confirmation, note language, add 1–5 channels step wired to mock/real API)
-- [ ] Build Settings page with Account & Data Deletion (`DELETE /api/account`)
-- [ ] Add rate-limit utility and `requireUser()` / `requireAdultForAi()` helpers + tests
-- [ ] Verify: lint, typecheck, tests, build, browser preview, git commit
+- [x] Write `supabase/migrations/0001_initial_schema.sql` (all 13 tables, indexes, triggers, RLS on every table)
+- [x] Create Supabase helpers (`client.ts`, `server.ts`, `admin.ts`) and Next.js 16 `src/proxy.ts` (`getClaims()`)
+- [x] Build Sign Up / Log In pages (email + password only in V1; Google login later) + Mock Auth toggle for `MOCK_MODE=true`
+- [x] Build Onboarding flow (name, exam, 18+ confirmation, note language, add 1–5 channels step wired to mock/real API)
+- [x] Build Settings page with Account & Data Deletion (`DELETE /api/account`)
+- [x] Add rate-limit utility and `requireUser()` / `requireAdultForAi()` helpers + tests
+- [x] Verify: lint, typecheck, tests, build, browser preview, git commit
 
 ## Milestone 2 — Channels & Library with Refresh
 - [ ] Build server-only YouTube Data API v3 client (`channels.list`, `playlistItems.list`, `videos.list`, `playlists.list` — zero `search.list`)
